@@ -23,7 +23,6 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    // Constructor
     public AuthService(
             UserRepository userRepository,
             CompanyRepository companyRepository,
@@ -72,7 +71,6 @@ public class AuthService {
         user.setFullName(request.fullName().trim());
         user.setEmail(email);
 
-        // Encrypt password using BCrypt
         user.setPasswordHash(
             passwordEncoder.encode(request.password())
         );
@@ -114,17 +112,28 @@ public class AuthService {
             );
         }
 
-        // Find registered user
         User user = userRepository.findByEmail(email)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.UNAUTHORIZED,
                 "Invalid email or password"
             ));
 
-        // Verify password
-        if (!passwordEncoder.matches(
-                request.password(),
-                user.getPasswordHash())) {
+        String storedHash = user.getPasswordHash();
+
+        if (storedHash == null || storedHash.isBlank()) {
+
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid email or password"
+            );
+        }
+
+        boolean passwordMatches = passwordEncoder.matches(
+            request.password(),
+            storedHash
+        );
+
+        if (!passwordMatches) {
 
             throw new ResponseStatusException(
                 HttpStatus.UNAUTHORIZED,
@@ -135,7 +144,6 @@ public class AuthService {
         // Generate JWT token
         String token = jwtService.generateToken(user);
 
-        // Return login response with JWT
         return new LoginResponse(
             user.getId(),
             user.getFullName(),
