@@ -1,0 +1,8 @@
+name: Globals
+values:
+  - key: jwt_token
+    value: ''
+    enabled: true
+  - key: interviewer_token
+    value: ''
+    enabled: true

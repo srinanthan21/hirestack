@@ -45,35 +45,49 @@ public class ApplicationService {
         checkAccess(companyId, userId);
 
         Job job = jobRepository
-            .findByIdAndCompanyId(request.jobId(), companyId)
+            .findByIdAndCompanyId(
+                request.jobId(), companyId
+            )
             .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Job not found"));
+                HttpStatus.NOT_FOUND,
+                "Job not found"
+            ));
 
         if (!"OPEN".equals(job.getStatus().name())) {
+
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Job is not open");
+                HttpStatus.BAD_REQUEST,
+                "Job is not open"
+            );
         }
 
         Candidate candidate = candidateRepository
             .findByIdAndCompanyId(
-                request.candidateId(), companyId)
+                request.candidateId(), companyId
+            )
             .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Candidate not found"));
+                HttpStatus.NOT_FOUND,
+                "Candidate not found"
+            ));
 
         if (applicationRepository
                 .existsByCompanyIdAndJobIdAndCandidateId(
                     companyId,
                     request.jobId(),
-                    request.candidateId())) {
+                    request.candidateId()
+                )) {
 
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "Candidate has already applied for this job");
+                "Candidate has already applied for this job"
+            );
         }
 
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "User not found"));
+                HttpStatus.NOT_FOUND,
+                "User not found"
+            ));
 
         Application application = new Application();
 
@@ -84,9 +98,16 @@ public class ApplicationService {
         application.setNotes(request.notes());
         application.setCreatedBy(user);
 
+        application.setSource(
+            request.source() == null
+                ? ApplicationSource.UNKNOWN
+                : request.source()
+        );
+
         try {
-            Application saved = applicationRepository
-                .saveAndFlush(application);
+
+            Application saved =
+                applicationRepository.saveAndFlush(application);
 
             return toResponse(saved);
 
@@ -94,7 +115,8 @@ public class ApplicationService {
 
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "Application could not be created");
+                "Application could not be created"
+            );
         }
     }
 
@@ -123,7 +145,8 @@ public class ApplicationService {
             .findByIdAndCompanyId(applicationId, companyId)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
-                "Application not found"));
+                "Application not found"
+            ));
 
         return toResponse(application);
     }
@@ -139,7 +162,10 @@ public class ApplicationService {
 
         return applicationRepository
             .findByCompanyIdAndJobId(
-                companyId, jobId, pageable)
+                companyId,
+                jobId,
+                pageable
+            )
             .map(this::toResponse);
     }
 
@@ -154,7 +180,10 @@ public class ApplicationService {
 
         return applicationRepository
             .findByCompanyIdAndCandidateId(
-                companyId, candidateId, pageable)
+                companyId,
+                candidateId,
+                pageable
+            )
             .map(this::toResponse);
     }
 
@@ -169,11 +198,16 @@ public class ApplicationService {
 
         return applicationRepository
             .findByCompanyIdAndStatus(
-                companyId, status, pageable)
+                companyId,
+                status,
+                pageable
+            )
             .map(this::toResponse);
     }
 
-    private void checkAccess(Long companyId, Long userId) {
+    private void checkAccess(
+            Long companyId,
+            Long userId) {
 
         authorizationService.requireRole(
             companyId,
@@ -195,7 +229,8 @@ public class ApplicationService {
             application.getNotes(),
             application.getCreatedBy().getId(),
             application.getCreatedAt(),
-            application.getUpdatedAt()
+            application.getUpdatedAt(),
+            application.getSource()
         );
     }
 }

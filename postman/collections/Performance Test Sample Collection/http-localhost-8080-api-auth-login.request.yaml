@@ -1,0 +1,27 @@
+$kind: http-request
+name: http://localhost:8080/api/auth/login
+description: ""
+url: http://localhost:8080/api/auth/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"interviewer@example.com\",\r
+
+    \    \"password\": \"Interviewer@2027\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+          const data = pm.response.json();
+
+          if (Number(data.userId) === 3 && data.token) {
+              pm.globals.set("interviewer_token", data.token);
+              console.log("Interviewer token saved successfully");
+          }
+      }
+    language: text/javascript
+order: 2000

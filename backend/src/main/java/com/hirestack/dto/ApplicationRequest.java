@@ -1,5 +1,7 @@
 package com.hirestack.dto;
 
+import com.hirestack.entity.ApplicationSource;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -15,6 +17,8 @@ public record ApplicationRequest(
     Long candidateId,
 
     @Size(max = 5000)
-    String notes
+    String notes,
+
+    ApplicationSource source
 
 ) {}

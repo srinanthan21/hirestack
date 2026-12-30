@@ -51,8 +51,18 @@ public class RecruitmentWorkflowService {
 
         ApplicationStatus newStatus = request.status();
 
-        if (newStatus == ApplicationStatus.HIRED ||
-            newStatus == ApplicationStatus.REJECTED) {
+        if (newStatus == null) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Application status is required"
+            );
+        }
+
+        if (newStatus == ApplicationStatus.OFFER ||
+            newStatus == ApplicationStatus.HIRED ||
+            newStatus == ApplicationStatus.REJECTED ||
+            newStatus == ApplicationStatus.WITHDRAWN) {
 
             authorizationService.requireRole(
                 companyId,
@@ -114,21 +124,30 @@ public class RecruitmentWorkflowService {
 
             case APPLIED ->
                 next == ApplicationStatus.SCREENING ||
-                next == ApplicationStatus.REJECTED;
+                next == ApplicationStatus.REJECTED ||
+                next == ApplicationStatus.WITHDRAWN;
 
             case SCREENING ->
                 next == ApplicationStatus.SHORTLISTED ||
-                next == ApplicationStatus.REJECTED;
+                next == ApplicationStatus.REJECTED ||
+                next == ApplicationStatus.WITHDRAWN;
 
             case SHORTLISTED ->
                 next == ApplicationStatus.INTERVIEW ||
-                next == ApplicationStatus.REJECTED;
+                next == ApplicationStatus.REJECTED ||
+                next == ApplicationStatus.WITHDRAWN;
 
             case INTERVIEW ->
-                next == ApplicationStatus.HIRED ||
-                next == ApplicationStatus.REJECTED;
+                next == ApplicationStatus.OFFER ||
+                next == ApplicationStatus.REJECTED ||
+                next == ApplicationStatus.WITHDRAWN;
 
-            case HIRED, REJECTED -> false;
+            case OFFER ->
+                next == ApplicationStatus.HIRED ||
+                next == ApplicationStatus.REJECTED ||
+                next == ApplicationStatus.WITHDRAWN;
+
+            case HIRED, REJECTED, WITHDRAWN -> false;
         };
     }
 
@@ -147,7 +166,10 @@ public class RecruitmentWorkflowService {
         );
 
         applicationRepository
-            .findByIdAndCompanyId(applicationId, companyId)
+            .findByIdAndCompanyId(
+                applicationId,
+                companyId
+            )
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Application not found"
@@ -183,7 +205,8 @@ public class RecruitmentWorkflowService {
             application.getNotes(),
             application.getCreatedBy().getId(),
             application.getCreatedAt(),
-            application.getUpdatedAt()
+            application.getUpdatedAt(),
+            application.getSource()
         );
     }
 }

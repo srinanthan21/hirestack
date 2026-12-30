@@ -1,6 +1,8 @@
 package com.hirestack.dto;
 
 import com.hirestack.entity.ApplicationStatus;
+import com.hirestack.entity.ApplicationSource;
+
 import java.time.Instant;
 
 public record ApplicationResponse(
@@ -13,6 +15,7 @@ public record ApplicationResponse(
     String notes,
     Long createdBy,
     Instant createdAt,
-    Instant updatedAt
+    Instant updatedAt,
+    ApplicationSource source
 
 ) {}

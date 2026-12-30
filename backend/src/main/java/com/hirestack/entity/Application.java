@@ -28,6 +28,11 @@ public class Application {
     private ApplicationStatus status =
         ApplicationStatus.APPLIED;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 50)
+    private ApplicationSource source =
+        ApplicationSource.UNKNOWN;
+
     @Column(columnDefinition = "TEXT")
     private String notes;
 
@@ -87,6 +92,14 @@ public class Application {
 
     public void setStatus(ApplicationStatus status) {
         this.status = status;
+    }
+
+    public ApplicationSource getSource() {
+        return source;
+    }
+
+    public void setSource(ApplicationSource source) {
+        this.source = source;
     }
 
     public String getNotes() {
